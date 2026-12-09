@@ -193,11 +193,15 @@ try {
   if ((await titles()).join('|') !== 'Dana') throw new Error(`expected the row to be titled with the rider's name, got: ${(await titles()).join('|')}`);
   await shot(host, '10b-dash-named-row');
 
-  const openAnonymous = async (text) => {
+  const openRider = async () => {
     const ctx = await browser.newContext(phone);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`anonymous rider: ${e.message}`));
     await page.goto(link);
+    return page;
+  };
+  const openAnonymous = async (text) => {
+    const page = await openRider();
     await page.getByLabel('How can I pray for you? (optional)').fill(text);
     await page.getByRole('button', { name: 'Pray for me', exact: true }).click();
     await page.getByText('Sent. Keep this page open').waitFor();
@@ -247,6 +251,34 @@ try {
   await host.getByText('Anonymous 2').waitFor({ state: 'detached' });
   await host.getByText('Anonymous 3').waitFor({ state: 'detached' });
   step('list rows are titled with the rider\'s name, or "Anonymous N" with numbers that only go up and survive a reload');
+
+  // --- an anonymous rider who types nothing --------------------------------------
+  const empty = await openRider();
+  const nameField = empty.getByLabel('Your name (optional)');
+  const justPray = empty.getByRole('button', { name: 'Just pray for me', exact: true });
+  const prayForMe = empty.getByRole('button', { name: 'Pray for me', exact: true });
+  await justPray.waitFor();
+  await nameField.fill('Dana');
+  await prayForMe.waitFor();
+  await nameField.fill('');
+  await justPray.waitFor();
+  await justPray.click();
+  await empty.getByText('Sent. Keep this page open').waitFor();
+  await empty.getByText('You asked for prayer.', { exact: true }).waitFor();
+  // Only Dana's row and this one exist now, so the one titled "Anonymous N" is the new request.
+  const emptyRow = host.locator('.item', { has: host.locator('.what', { hasText: /^Anonymous \d+$/ }) });
+  await emptyRow.waitFor();
+  if ((await host.locator('.item').count()) !== 2) throw new Error('expected only Dana and the empty request in the list');
+  await emptyRow.click();
+  await host.getByText('Asked for prayer. No details shared.').waitFor();
+  if ((await host.getByText('Asked for prayer by name.').count()) !== 0) throw new Error('an empty request was described as name-only');
+  await host.getByRole('button', { name: "I've prayed for this" }).click();
+  await empty.locator('.banner').getByText('I prayed for you at').waitFor();
+  await empty.getByRole('button', { name: 'Dismiss notification' }).click(); // the toast could cover "Erase now"
+  await host.getByRole('button', { name: '← Back' }).click();
+  await eraseFromRider(empty);
+  await emptyRow.waitFor({ state: 'detached' });
+  step('a rider who types nothing taps "Just pray for me"; the dashboard says they asked for prayer with no details, and they see the prayer');
 
   // --- pause and bookmark -------------------------------------------------------
   await rider.getByRole('button', { name: /Pause/ }).click();
