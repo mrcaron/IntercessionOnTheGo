@@ -462,8 +462,8 @@ function RequestForm(props: { onSend(content: { name: string; text: string }): P
   return (
     <section class="card stack">
       <p>
-        I'd love to pray for you more personally. Share a need, or just your name, or simply tap the button. Only I can read what
-        you write. Or say hi in person, or ignore me; that's fine too.
+        I'd love to pray for you more personally. Share a need, or just your name, or simply tap the button. (Only I can read what
+        you write.) Or say hi in person, or ignore me; that's fine too.
       </p>
       <div>
         <label for="name">Your name (optional)</label>
