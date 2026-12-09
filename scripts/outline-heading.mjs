@@ -1,4 +1,4 @@
-// One-off generator for the outlined "Prayer?" heading used by src/dash/hatcode.ts.
+// One-off generator for the outlined "need prayer?" heading used by src/dash/hatcode.ts.
 // Not a runtime dependency: install opentype.js transiently (it is not saved to package.json), then run:
 //   npm i --no-save opentype.js@2.0.0 && node scripts/outline-heading.mjs
 // Source font: @fontsource/lexend-mega 5.3.0, weight 700, latin subset (resolved from this repo's node_modules).
@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const opentype = require('opentype.js');
 const FONT = new URL('../node_modules/@fontsource/lexend-mega/files/lexend-mega-latin-700-normal.woff', import.meta.url);
-const TEXT = 'Prayer?';
+const TEXT = 'need prayer?';
 const buf = readFileSync(FONT);
 const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 const path = font.getPath(TEXT, 0, 0, 100);

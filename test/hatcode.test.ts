@@ -46,7 +46,7 @@ describe.each([
 
   it('is a standalone, accessible SVG with outlined heading and no text or fonts', () => {
     expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
-    expect(svg).toContain('<title>Prayer? — scan to open the prayer station</title>');
+    expect(svg).toContain('<title>Need prayer? — scan to open the prayer station</title>');
     expect(svg).not.toMatch(/<text|font-family|<image/);
     expect(svg.match(/<rect/g)).toHaveLength(1);
     expect(svg).toMatch(/ width="100mm" height="[\d.]+mm" /);

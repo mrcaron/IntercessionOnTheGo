@@ -132,7 +132,7 @@ try {
   await shot(host, '02-settings');
   // innerHTML serialises empty elements as <path ...></path>; normalise back to the self-closing form we emit.
   const svg = (await host.locator('.qr').evaluate((el) => el.innerHTML)).replace(/<(path|rect)([^>]*)><\/\1>/g, '<$1$2/>');
-  if (!svg.includes('<title>Prayer?') || svg.includes('<text')) throw new Error('hat code is not the branded outlined SVG');
+  if (!svg.includes('<title>Need prayer?') || svg.includes('<text')) throw new Error('hat code is not the branded outlined SVG');
   const [download] = await Promise.all([host.waitForEvent('download'), host.getByRole('button', { name: 'Download for printing' }).click()]);
   if (download.suggestedFilename() !== 'prayer-station-qr.svg') throw new Error(`download named ${download.suggestedFilename()}`);
   const downloaded = readFileSync(await download.path(), 'utf8');
