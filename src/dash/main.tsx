@@ -489,7 +489,7 @@ function Detail(props: { me: Identity; id: string; title: string; onBack(): void
                     <p class="shared">{request.text}</p>
                   ) : (
                     <p class="muted">
-                      {request.name.trim() ? 'Shared a name only.' : 'Asked for prayer. No details shared.'}
+                      {request.name.trim() ? 'Asked for prayer by name.' : 'Asked for prayer. No details shared.'}
                     </p>
                   ))}
                 {!request && <p class="muted">Unlocking…</p>}
