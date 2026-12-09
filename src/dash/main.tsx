@@ -2,7 +2,7 @@
 
 import { render } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { renderSVG } from 'uqr';
+import { hatCodeSVG } from './hatcode';
 import { api, ApiError, clock, live, timeLeft, type Live } from '../shared/client';
 import {
   b64u,
@@ -562,7 +562,7 @@ function Settings(props: { me: Identity; index: Index; setIndex(i: Index): void;
   const [pushNote, setPushNote] = useState('');
   const [passphrase, setPassphrase] = useState('');
   const link = `${location.origin}/#k=${me.code}`;
-  const qr = useMemo(() => renderSVG(link, { ecc: 'M', border: 2 }), [link]);
+  const qr = useMemo(() => hatCodeSVG(link), [link]);
 
   const download = (filename: string, text: string, type: string) => {
     const a = document.createElement('a');
