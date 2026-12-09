@@ -326,6 +326,8 @@ function Page(props: { initial: SessionView; keys: SessionKeys; onGone(): void }
             </p>
           )}
           {request?.text && <p class="shared">{request.text}</p>}
+          {/* Only once decrypted: pending leaves request null; a failed decrypt gives non-empty placeholder text. */}
+          {request && !request.name && !request.text && <p class="shared">You asked for prayer.</p>}
           {view.state === 'requested' && (
             <p class="muted small" role="status">
               Sent. Keep this page open, or come back to it: you'll see here when I've prayed for you.
@@ -460,8 +462,8 @@ function RequestForm(props: { onSend(content: { name: string; text: string }): P
   return (
     <section class="card stack">
       <p>
-        I'd love to pray for you more personally. Share a need or just your name. Only I can read it. Or say hi in person, or ignore
-        me; that's fine too.
+        I'd love to pray for you more personally. Share a need, or just your name, or simply tap the button. Only I can read what
+        you write. Or say hi in person, or ignore me; that's fine too.
       </p>
       <div>
         <label for="name">Your name (optional)</label>
@@ -471,11 +473,11 @@ function RequestForm(props: { onSend(content: { name: string; text: string }): P
         <label for="text">How can I pray for you? (optional)</label>
         <textarea id="text" maxLength={3000} value={text} onInput={(e) => setText(e.currentTarget.value)} />
       </div>
-      <button class="primary hands" disabled={busy || empty} onClick={send}>
+      <button class="primary hands" disabled={busy} onClick={send}>
         <span class="emoji" aria-hidden="true">
           🙏
         </span>
-        {busy ? 'Sending…' : 'Send it off'}
+        {busy ? 'Sending…' : empty ? 'Just pray for me' : 'Pray for me'}
       </button>
       {failed && <p class="error">{failed}</p>}
     </section>

@@ -131,7 +131,7 @@ try {
   const SECRET = 'Please pray for my job interview tomorrow';
   await rider.getByLabel('Your name (optional)').fill('Dana');
   await rider.getByLabel('How can I pray for you? (optional)').fill(SECRET);
-  await rider.getByRole('button', { name: 'Send it off' }).click();
+  await rider.getByRole('button', { name: 'Pray for me', exact: true }).click();
   await rider.getByText('Sent. Keep this page open').waitFor();
   await shot(rider, '05-rider-sent');
   await host.getByText('New request').waitFor();
@@ -199,7 +199,7 @@ try {
     page.on('pageerror', (e) => errors.push(`anonymous rider: ${e.message}`));
     await page.goto(link);
     await page.getByLabel('How can I pray for you? (optional)').fill(text);
-    await page.getByRole('button', { name: 'Send it off' }).click();
+    await page.getByRole('button', { name: 'Pray for me', exact: true }).click();
     await page.getByText('Sent. Keep this page open').waitFor();
     return page;
   };
