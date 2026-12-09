@@ -1,15 +1,41 @@
 // End-to-end check in real browsers: one "rider" phone and one "intercessor"
 // phone against a local `wrangler dev`. Run with: npm run e2e
 import { spawn } from 'node:child_process';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
+const jsQR = require('jsqr');
 const PORT = 8799;
 const BASE = `http://localhost:${PORT}`;
 const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+
+// Render an SVG at `px` wide in the browser and decode it with jsQR, as a phone camera would see it
+// (smaller px = further away). Returns the decoded text, or null. jsQR is only a proxy for phone cameras.
+async function scanSvg(page, svg, px) {
+  const { w, h, pixels } = await page.evaluate(
+    async ({ svg, px }) => {
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      img.src = url;
+      await img.decode();
+      const ratio = img.naturalHeight / img.naturalWidth;
+      const c = document.createElement('canvas');
+      c.width = px;
+      c.height = Math.round(px * ratio);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      return { w: c.width, h: c.height, pixels: Array.from(ctx.getImageData(0, 0, c.width, c.height).data) };
+    },
+    { svg, px },
+  );
+  return jsQR(Uint8ClampedArray.from(pixels), w, h)?.data ?? null;
+}
 
 rmSync('.wrangler/state', { recursive: true, force: true });
 const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--var', 'SETUP_TOKEN:e2e-setup', '--var', 'MAX_NEW_PAGES_PER_MINUTE:1000', '--var', 'MAX_LIVE_PAGES:1000', '--var', 'MAX_PAGES_PER_SHIFT:10000'], {
@@ -104,6 +130,18 @@ try {
   if (!/^http:\/\/localhost:\d+\/#k=[A-Za-z0-9_-]{44}$/.test(link)) throw new Error(`unexpected hat link: ${link}`);
   await host.locator('.qr svg').waitFor();
   await shot(host, '02-settings');
+  // innerHTML serialises empty elements as <path ...></path>; normalise back to the self-closing form we emit.
+  const svg = (await host.locator('.qr').evaluate((el) => el.innerHTML)).replace(/<(path|rect)([^>]*)><\/\1>/g, '<$1$2/>');
+  if (!svg.includes('<title>Prayer?') || svg.includes('<text')) throw new Error('hat code is not the branded outlined SVG');
+  const [download] = await Promise.all([host.waitForEvent('download'), host.getByRole('button', { name: 'Download for printing' }).click()]);
+  if (download.suggestedFilename() !== 'prayer-station-qr.svg') throw new Error(`download named ${download.suggestedFilename()}`);
+  const downloaded = readFileSync(await download.path(), 'utf8');
+  if (downloaded !== svg) throw new Error('downloaded hat code differs from the one shown');
+  for (const px of [800, 160]) {
+    const got = await scanSvg(host, downloaded, px);
+    if (got !== link) throw new Error(`hat code at ${px}px decoded as ${JSON.stringify(got)}, expected ${link}`);
+  }
+  step('settings hat code: branded SVG downloads as prayer-station-qr.svg and scans back to the link at 800px and 160px');
   await host.getByRole('button', { name: '← Back' }).click();
 
   // --- off duty: the hat does nothing ---------------------------------------
