@@ -484,7 +484,14 @@ function Detail(props: { me: Identity; id: string; title: string; onBack(): void
             <h2>{props.title}</h2>
             {view.request ? (
               <>
-                {request?.text ? <p class="shared">{request.text}</p> : request && <p class="muted">Shared a name only.</p>}
+                {request &&
+                  (request.text.trim() ? (
+                    <p class="shared">{request.text}</p>
+                  ) : (
+                    <p class="muted">
+                      {request.name.trim() ? 'Shared a name only.' : 'Asked for prayer. No details shared.'}
+                    </p>
+                  ))}
                 {!request && <p class="muted">Unlocking…</p>}
               </>
             ) : (
